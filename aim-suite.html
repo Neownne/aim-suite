@@ -700,8 +700,23 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: rgba(249, 250, 251, .94);
+    background: rgba(249, 250, 251, .72);
+    -webkit-backdrop-filter: blur(10px) saturate(1.15);
+    backdrop-filter: blur(10px) saturate(1.15);
     cursor: default;
+  }
+  .pause-layer.ready {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .pause-layer { background: rgba(249, 250, 251, .96); }
+  }
+  .pause-layer .start-mode {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 650;
+    color: #4f46e5;
   }
   .pause-layer h3 {
     margin: 0;
@@ -902,9 +917,14 @@
             <button type="button" class="btn ghost" id="quitBtn">退出本局</button>
           </div>
         </div>
+        <div class="hide" id="startContent">
+          <h3>点击后开始</h3>
+          <p class="start-mode" id="startModeName">网格射击 · 30 秒</p>
+          <p>点击画面任意位置，倒数 3-2-1 后开打</p>
+        </div>
         <div class="countdown hide" id="pauseCountdown">
           <div class="num" id="countNum">3</div>
-          <div class="cap">准备恢复，倒计时结束继续</div>
+          <div class="cap" id="countCap">准备恢复，倒计时结束继续</div>
         </div>
       </div>
     </section>
@@ -1072,6 +1092,9 @@
   var pauseContent = document.getElementById('pauseContent');
   var pauseCountdown = document.getElementById('pauseCountdown');
   var countNum = document.getElementById('countNum');
+  var countCap = document.getElementById('countCap');
+  var startContent = document.getElementById('startContent');
+  var startModeName = document.getElementById('startModeName');
   var resumeBtn = document.getElementById('resumeBtn');
   var quitBtn = document.getElementById('quitBtn');
   var queueResult = document.getElementById('queueResult');
@@ -1289,7 +1312,7 @@
   }
 
   function updateCrosshair(clientX, clientY) {
-    if (!G.running || G.paused || cursorStyle === 'system') {
+    if (!G.running || G.paused || G.ready || G.starting || cursorStyle === 'system') {
       crosshairEl.style.display = 'none';
       return;
     }
@@ -1338,6 +1361,9 @@
     pauseAt: 0,
     resuming: false,
     resumeTimerId: null,
+    ready: false,
+    starting: false,
+    countTimerId: null,
     timers: [],
     inQueue: false
   };
@@ -1998,7 +2024,7 @@
 
   /* ================= 暂停 / 继续 ================= */
   function pauseGame() {
-    if (!G.running || G.paused) return;
+    if (!G.running || G.paused || G.ready || G.starting) return;
     G.paused = true;
     G.resuming = false;
     G.pauseAt = now();
@@ -2006,6 +2032,7 @@
     arena.className = 'arena paused';
     pauseLayer.className = 'pause-layer';
     pauseContent.className = '';
+    startContent.className = 'hide';
     pauseCountdown.className = 'countdown hide';
     crosshairEl.style.display = 'none';
   }
@@ -2015,7 +2042,9 @@
     if (!G.running || !G.paused || G.resuming) return;
     G.resuming = true;
     pauseContent.className = 'hide';
+    startContent.className = 'hide';
     pauseCountdown.className = 'countdown';
+    countCap.textContent = '准备恢复，倒计时结束继续';
     var n = 3;
     countNum.textContent = String(n);
     function tick() {
@@ -2137,9 +2166,16 @@
     G.lastHudAt = now();
     G.paused = false;
     G.pauseAt = 0;
+    G.resuming = false;
+    G.ready = true;
+    G.starting = false;
     G.inQueue = queueActive;
     arena.className = 'arena';
-    pauseLayer.className = 'pause-layer hide';
+    pauseLayer.className = 'pause-layer ready';
+    pauseContent.className = 'hide';
+    startContent.className = '';
+    pauseCountdown.className = 'countdown hide';
+    startModeName.textContent = G.mode.name + ' · ' + (G.dur / 1000) + ' 秒';
 
     showView('game');
     crosshairEl.style.display = 'none';
@@ -2151,7 +2187,50 @@
     hudTime.textContent = String(Math.ceil(G.dur / 1000));
     updateHud();
     updateTimeDisplay();
+  }
 
+  // 入场点击后：3-2-1 倒计时，结束后真正开打
+  function startInitialCountdown() {
+    if (!G.running || !G.ready || G.starting) return;
+    G.starting = true;
+    pauseLayer.className = 'pause-layer';
+    startContent.className = 'hide';
+    pauseCountdown.className = 'countdown';
+    countCap.textContent = '准备开始，倒计时结束自动开打';
+    var n = 3;
+    countNum.textContent = String(n);
+    function tick() {
+      G.countTimerId = null;
+      if (!G.running || !G.ready) return;
+      n--;
+      if (n <= 0) {
+        G.starting = false;
+        G.ready = false;
+        beginRound();
+        return;
+      }
+      countNum.textContent = String(n);
+      G.countTimerId = setTimeout(tick, 1000);
+    }
+    G.countTimerId = setTimeout(tick, 1000);
+  }
+
+  function beginRound() {
+    if (!G.running || !G.mode) return;
+    G.ready = false;
+    G.starting = false;
+    G.startAt = now();
+    G.endAt = G.startAt + G.dur;
+    G.lastHudAt = now();
+    G.lastFrame = now();
+    G.paused = false;
+    arena.className = 'arena';
+    pauseLayer.className = 'pause-layer hide';
+    pauseContent.className = '';
+    startContent.className = 'hide';
+    pauseCountdown.className = 'countdown hide';
+
+    updateTimeDisplay();
     setupTargets();
 
     G.timerId = setInterval(function () {
@@ -2176,13 +2255,20 @@
       clearTimeout(G.resumeTimerId);
       G.resumeTimerId = null;
     }
+    if (G.countTimerId !== null) {
+      clearTimeout(G.countTimerId);
+      G.countTimerId = null;
+    }
     G.paused = false;
     G.resuming = false;
+    G.ready = false;
+    G.starting = false;
     clearTargets();
     G.hasPointer = false;
     arena.className = 'arena';
     pauseLayer.className = 'pause-layer hide';
     pauseContent.className = '';
+    startContent.className = 'hide';
     pauseCountdown.className = 'countdown hide';
     crosshairEl.style.display = 'none';
   }
@@ -2335,7 +2421,7 @@
   }
 
   function onDown(clientX, clientY, t) {
-    if (!G.running || G.paused || !G.mode) return;
+    if (!G.running || G.paused || G.ready || G.starting || !G.mode) return;
     var ar = arena.getBoundingClientRect();
     var inside = clientX >= ar.left && clientX <= ar.right && clientY >= ar.top && clientY <= ar.bottom;
 
@@ -2361,6 +2447,12 @@
 
   if (window.PointerEvent) {
     arena.addEventListener('pointerdown', function (e) {
+      if (G.ready) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.preventDefault) e.preventDefault();
+        startInitialCountdown();
+        return;
+      }
       if (G.paused) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (e.preventDefault) e.preventDefault();
@@ -2384,6 +2476,11 @@
     }, false);
   } else {
     arena.addEventListener('touchstart', function (e) {
+      if (G.ready) {
+        if (e.preventDefault) e.preventDefault();
+        startInitialCountdown();
+        return;
+      }
       if (G.paused) return;
       if (e.preventDefault) e.preventDefault();
       var tc = e.changedTouches && e.changedTouches[0];
@@ -2419,6 +2516,11 @@
     }, false);
 
     arena.addEventListener('mousedown', function (e) {
+      if (G.ready) {
+        if (e.button !== 0) return;
+        startInitialCountdown();
+        return;
+      }
       if (G.paused) return;
       if (e.button !== 0) return;
       updateCrosshair(e.clientX, e.clientY);
@@ -2458,8 +2560,14 @@
 
   document.addEventListener('keydown', function (e) {
     var k = e.key || '';
+    if (G.running && G.ready && !G.starting && (k === ' ' || k === 'Spacebar' || k === 'Enter')) {
+      if (e.preventDefault) e.preventDefault();
+      startInitialCountdown();
+      return;
+    }
     if (k === 'Escape' || k === 'Esc' || e.keyCode === 27) {
       if (!G.running) return;
+      if (G.ready || G.starting) return;
       if (e.preventDefault) e.preventDefault();
       if (G.paused) requestResume();
       else pauseGame();
@@ -2615,8 +2723,12 @@
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && G.running && !G.paused) {
-      endGame();
+    if (document.hidden && G.running) {
+      if (G.ready || G.starting) {
+        abortToMenu();
+        return;
+      }
+      if (!G.paused) endGame();
     }
   });
 
