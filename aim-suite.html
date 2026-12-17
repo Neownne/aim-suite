@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f4f5">
+<title>Aim 训练营 · 整套射击训练</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f4f4f5;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+      "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei",
+      "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 10px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app {
+    width: 100%;
+    max-width: none;
+    min-height: calc(100vh - 20px);
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px 20px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .view { width: 100%; }
+  #menuView {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+  }
+  #resultView {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  #gameView {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .hide { display: none !important; }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: .5px;
+  }
+  .head .sub {
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .pill {
+    font-size: 12px;
+    color: #6b7280;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+
+  /* ---------- 菜单 ---------- */
+  .menu-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .menu-opts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .menu-opts .opt {
+    display: flex;
+    align-items: center;
+    margin-left: 14px;
+  }
+  .menu-opts .opt .label { margin-right: 6px; }
+  .menu-bar .label {
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .seg {
+    display: inline-flex;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .seg button {
+    border: 0;
+    background: #ffffff;
+    color: #6b7280;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 4px 12px;
+    cursor: pointer;
+    outline: none;
+  }
+  .seg button.on {
+    background: #4f46e5;
+    color: #ffffff;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-gap: 12px;
+    gap: 12px;
+    margin-top: 14px;
+    flex: 0 0 auto;
+  }
+  .mode-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 228px;
+    text-align: left;
+    font-family: inherit;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px 18px 16px;
+    cursor: pointer;
+    outline: none;
+    color: #111827;
+  }
+  .mode-card:active { background: #f3f4f6; }
+  .mode-card .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .mode-card .name {
+    font-size: 17px;
+    font-weight: 650;
+  }
+  .mode-card .en {
+    font-size: 11px;
+    color: #9ca3af;
+    letter-spacing: .5px;
+    margin-left: 6px;
+    font-weight: 400;
+  }
+  .mode-card .tag {
+    flex: none;
+    font-size: 11.5px;
+    color: #4f46e5;
+    background: #eef2ff;
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-left: 6px;
+  }
+  .mode-card .desc {
+    margin-top: 8px;
+    font-size: 13.5px;
+    color: #6b7280;
+    line-height: 1.6;
+  }
+  .mode-card .best {
+    margin-top: auto;
+    padding-top: 12px;
+    font-size: 12.5px;
+    color: #0d9488;
+  }
+  .mode-card .best.empty { color: #9ca3af; }
+
+  /* ---------- 游戏界面 ---------- */
+  .game-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .exit-btn {
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #6b7280;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 3px 11px;
+    cursor: pointer;
+    outline: none;
+  }
+  .game-title {
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .game-title .en {
+    font-size: 10px;
+    color: #9ca3af;
+    margin-left: 6px;
+    font-weight: 400;
+  }
+  .time-chip {
+    font-size: 12px;
+    font-weight: 650;
+    color: #4f46e5;
+    background: #eef2ff;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-variant-numeric: tabular-nums;
+    min-width: 56px;
+    text-align: center;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-gap: 8px;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stat {
+    background: #f9fafb;
+    border: 1px solid #eef0f3;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .stat .label {
+    font-size: 11px;
+    color: #8a93a3;
+  }
+  .stat .value { margin-top: 3px; white-space: nowrap; }
+  .stat .v {
+    font-size: 18px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .stat .u {
+    font-size: 12px;
+    color: #8a93a3;
+    margin-left: 3px;
+  }
+
+  /* ---------- 训练场 ---------- */
+  .arena {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 300px;
+    margin-top: 12px;
+    border-radius: 10px;
+    background: #eef0f3;
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .targets-layer {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+  }
+
+  .tg {
+    position: absolute;
+    border-radius: 50%;
+    background: #ff3b30;
+    pointer-events: none;
+  }
+  .tg::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 22%; height: 22%;
+    margin: -11% 0 0 -11%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .85);
+  }
+  .tg.small::after {
+    width: 30%; height: 30%;
+    margin: -15% 0 0 -15%;
+  }
+  .tg.tiny::after { display: none; }
+  .tg.motion {
+    transform-origin: center center;
+    animation-name: motionLife;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  @keyframes motionLife {
+    0%   { transform: scale(.3125); }
+    50%  { transform: scale(1); }
+    100% { transform: scale(.3125); }
+  }
+  .tg.track {
+    left: 0; top: 0;
+    will-change: transform;
+  }
+
+  .ripple {
+    position: absolute;
+    width: 24px; height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 50%;
+    border: 2px solid #ef4444;
+    pointer-events: none;
+    animation: rippleFade .28s ease-out forwards;
+  }
+  @keyframes rippleFade {
+    from { transform: scale(.5); opacity: .9; }
+    to   { transform: scale(1.4); opacity: 0; }
+  }
+
+  /* ---------- 自定义准星 ---------- */
+  .arena[data-cursor="none"] { cursor: none; }
+
+  .crosshair {
+    position: absolute;
+    left: 0; top: 0;
+    z-index: 5;
+    display: none;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+  .crosshair.cross {
+    width: 20px; height: 20px;
+  }
+  .crosshair.cross::before,
+  .crosshair.cross::after {
+    content: "";
+    position: absolute;
+    background: #111827;
+    border-radius: 1px;
+  }
+  .crosshair.cross::before {
+    left: 0; top: 9px;
+    width: 20px; height: 2px;
+  }
+  .crosshair.cross::after {
+    left: 9px; top: 0;
+    width: 2px; height: 20px;
+  }
+  .crosshair.dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #111827;
+  }
+  .crosshair.ring {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid #111827;
+  }
+
+  .hint {
+    margin: 10px 0 0;
+    min-height: 20px;
+    font-size: 12.5px;
+    line-height: 20px;
+    color: #6b7280;
+    text-align: center;
+  }
+
+  /* ---------- 结算 ---------- */
+  .result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .result-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .result-mode {
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .score-box {
+    margin-top: 14px;
+    padding: 16px 14px;
+    background: #f9fafb;
+    border: 1px solid #eef0f3;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .score-box .label {
+    font-size: 12px;
+    color: #8a93a3;
+    letter-spacing: 1px;
+  }
+  .score-box .score {
+    margin-top: 4px;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .score-box .new-best {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #0d9488;
+    font-weight: 600;
+    min-height: 18px;
+  }
+  .rating-box {
+    margin-top: 10px;
+    padding: 11px 12px;
+    background: #f9fafb;
+    border: 1px solid #eef0f3;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #4b5563;
+    line-height: 1.5;
+  }
+  .rating-box .badge {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #6b7280;
+    background: #eef0f3;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-gap: 8px;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .result-cell {
+    background: #f9fafb;
+    border: 1px solid #eef0f3;
+    border-radius: 8px;
+    padding: 9px 8px;
+    text-align: center;
+  }
+  .result-cell .label {
+    font-size: 11px;
+    color: #8a93a3;
+  }
+  .result-cell .v {
+    margin-top: 4px;
+    font-size: 17px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .btn {
+    margin: 4px 5px 0;
+    padding: 9px 24px;
+    border: 1px solid #4f46e5;
+    border-radius: 999px;
+    background: #4f46e5;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn.ghost {
+    background: #ffffff;
+    color: #4f46e5;
+  }
+  .btn:active { opacity: .85; }
+
+  /* ---------- 成绩记录窗口 ---------- */
+  .head-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    margin-left: 6px;
+    padding: 3px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #4b5563;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mini-btn:active { opacity: .8; }
+
+  .rec-box {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #eef0f3;
+  }
+  .rec-nums {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+    color: #8a93a3;
+  }
+  .rec-nums b {
+    margin-left: 4px;
+    font-size: 14px;
+    font-weight: 650;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-cap {
+    margin-top: 10px;
+    font-size: 10.5px;
+    color: #9ca3af;
+    letter-spacing: .3px;
+  }
+  .rec-chart {
+    margin-top: 4px;
+    height: 62px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .rec-chart svg {
+    display: block;
+    width: 100%;
+    height: 62px;
+  }
+  .rec-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 70px;
+    margin-top: 8px;
+    border-radius: 8px;
+    background: #f3f4f6;
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  /* ---------- 训练队列 ---------- */
+  .queue-box, .heatmap-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #f9fafb;
+    border: 1px solid #eef0f3;
+    border-radius: 10px;
+  }
+  .q-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .q-title {
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #374151;
+  }
+  .q-sub {
+    margin-left: 8px;
+    font-size: 11.5px;
+    color: #9ca3af;
+    font-weight: 400;
+  }
+  .queue-add {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .queue-add select {
+    font-family: inherit;
+    font-size: 12.5px;
+    padding: 5px 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #111827;
+    outline: none;
+  }
+  .q-btn {
+    margin-left: 8px;
+    padding: 5px 14px;
+    border: 1px solid #4f46e5;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #4f46e5;
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .q-btn.primary { background: #4f46e5; color: #ffffff; }
+  .q-btn:active { opacity: .85; }
+  .q-btn:disabled { opacity: .4; cursor: default; }
+  .queue-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+    min-height: 26px;
+  }
+  .q-item {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 6px 4px 0;
+    padding: 3px 6px 3px 10px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #374151;
+  }
+  .q-item .idx {
+    margin-right: 5px;
+    color: #9ca3af;
+    font-variant-numeric: tabular-nums;
+  }
+  .q-item button {
+    border: 0;
+    background: transparent;
+    color: #9ca3af;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 0 4px;
+    cursor: pointer;
+    outline: none;
+  }
+  .q-empty { font-size: 11.5px; color: #9ca3af; }
+
+  /* ---------- 每日训练强度热力图 ---------- */
+  .heat-legend {
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    color: #9ca3af;
+  }
+  .heat-legend .heat-cell { margin: 0 1px; }
+  .heat-legend .edge { margin: 0 4px; }
+  .heat-grid {
+    display: grid;
+    grid-template-rows: repeat(7, 11px);
+    grid-auto-flow: column;
+    grid-auto-columns: 11px;
+    grid-gap: 3px;
+    gap: 3px;
+    margin-top: 8px;
+    padding-bottom: 2px;
+    overflow-x: auto;
+  }
+  .heat-cell {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: #ebedf0;
+  }
+  .heat-cell.lv1 { background: #9be9a8; }
+  .heat-cell.lv2 { background: #40c463; }
+  .heat-cell.lv3 { background: #30a14e; }
+  .heat-cell.lv4 { background: #216e39; }
+  .heat-cell.future { visibility: hidden; }
+
+  /* ---------- 暂停层 ---------- */
+  .arena.paused .tg.motion { animation-play-state: paused; }
+  .pause-layer {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(249, 250, 251, .94);
+    cursor: default;
+  }
+  .pause-layer h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .pause-layer p {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: #6b7280;
+  }
+  .pause-layer .btn { padding: 8px 22px; font-size: 13px; }
+  .pause-layer .countdown {
+    text-align: center;
+  }
+  .pause-layer .countdown .num {
+    font-size: 96px;
+    font-weight: 700;
+    line-height: 1;
+    color: #4f46e5;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .pause-layer .countdown .cap {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  /* ---------- 结算队列条 ---------- */
+  .queue-result {
+    margin-top: 10px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    background: #f9fafb;
+    border: 1px solid #eef0f3;
+    border-radius: 10px;
+    font-size: 12.5px;
+    color: #4b5563;
+  }
+  .queue-result .q-btn { margin-left: 8px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    background: #111827;
+    color: #ffffff;
+    font-size: 12.5px;
+    border-radius: 999px;
+    z-index: 99;
+    white-space: nowrap;
+  }
+
+  .foot {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: #9ca3af;
+  }
+  .foot span { margin-right: 10px; }
+
+  @media (max-width: 900px) {
+    .mode-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 560px) {
+    body { padding: 6px; }
+    .app { padding: 14px 12px 10px; min-height: calc(100vh - 12px); }
+    .arena { min-height: 240px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .mode-grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: repeat(2, 1fr); }
+    .score-box .score { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<main class="app">
+
+  <!-- ================= 模式选择 ================= -->
+  <section class="view" id="menuView">
+    <header class="head">
+      <h1>Aim 训练营</h1>
+      <div class="head-right">
+        <div class="pill" id="menuPill">30 秒 · 评级按总分</div>
+        <button type="button" class="mini-btn" id="exportBtn">导出记录</button>
+        <button type="button" class="mini-btn" id="importBtn">导入记录</button>
+        <input type="file" id="importFile" accept=".json,application/json" class="hide">
+      </div>
+    </header>
+
+    <div class="menu-bar">
+      <span class="label">选择训练项目</span>
+      <div class="menu-opts">
+        <div class="opt">
+          <span class="label">时长</span>
+          <div class="seg" id="durSeg">
+            <button type="button" data-dur="30" class="on">30 秒</button>
+            <button type="button" data-dur="60">60 秒</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span class="label">准星</span>
+          <div class="seg" id="cursorSeg">
+            <button type="button" data-cursor="cross" class="on">十字</button>
+            <button type="button" data-cursor="dot">圆点</button>
+            <button type="button" data-cursor="ring">圆环</button>
+            <button type="button" data-cursor="system">系统</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mode-grid" id="modeGrid"></div>
+
+    <section class="queue-box">
+      <div class="q-head">
+        <div><span class="q-title">训练队列</span><span class="q-sub">按你排的顺序依次开打</span></div>
+      </div>
+      <div class="queue-add">
+        <select id="queueSelect" aria-label="选择要加入队列的模式"></select>
+        <button type="button" class="q-btn" id="queueAddBtn">加入队列</button>
+        <button type="button" class="q-btn primary" id="queueStartBtn" disabled>开始队列</button>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </section>
+
+    <section class="heatmap-box">
+      <div class="q-head">
+        <div><span class="q-title">每日训练强度</span><span class="q-sub">最近 18 周 · 按当天训练时长着色</span></div>
+        <div class="heat-legend">
+          <span class="edge">少</span>
+          <span class="heat-cell"></span>
+          <span class="heat-cell lv1"></span>
+          <span class="heat-cell lv2"></span>
+          <span class="heat-cell lv3"></span>
+          <span class="heat-cell lv4"></span>
+          <span class="edge">多</span>
+        </div>
+      </div>
+      <div class="heat-grid" id="heatGrid"></div>
+    </section>
+
+    <footer class="foot">
+      <span>鼠标点击 / 触摸屏幕</span>
+      <span>训练中按 Esc 暂停</span>
+    </footer>
+  </section>
+
+  <!-- ================= 游戏中 ================= -->
+  <section class="view hide" id="gameView">
+    <header class="game-head">
+      <button type="button" class="exit-btn" id="exitBtn">退出</button>
+      <div class="game-title">
+        <span id="gName">网格射击</span><span class="en" id="gEn">GRIDSHOT</span>
+      </div>
+      <div class="time-chip"><span id="hudTime">30</span>s</div>
+    </header>
+
+    <section class="stats" aria-label="实时数据">
+      <div class="stat">
+        <div class="label">总分</div>
+        <div class="value"><span class="v" id="hudScore">0</span></div>
+      </div>
+      <div class="stat">
+        <div class="label" id="hudLabel2">命中</div>
+        <div class="value"><span class="v" id="hudVal2">0</span><span class="u" id="hudUnit2">次</span></div>
+      </div>
+      <div class="stat">
+        <div class="label" id="hudLabel3">准确率</div>
+        <div class="value"><span class="v" id="hudVal3">--</span><span class="u" id="hudUnit3">%</span></div>
+      </div>
+      <div class="stat">
+        <div class="label" id="hudLabel4">平均反应</div>
+        <div class="value"><span class="v" id="hudVal4">--</span><span class="u" id="hudUnit4">ms</span></div>
+      </div>
+    </section>
+
+    <section class="arena" id="arena" aria-label="训练区域">
+      <div class="targets-layer" id="targetsLayer"></div>
+      <div class="crosshair cross" id="crosshair"></div>
+      <div class="pause-layer hide" id="pauseLayer">
+        <div id="pauseContent">
+          <h3>已暂停</h3>
+          <p>按 Esc 继续 · 退出本局将不记录这次成绩</p>
+          <div class="btn-row">
+            <button type="button" class="btn" id="resumeBtn">继续</button>
+            <button type="button" class="btn ghost" id="quitBtn">退出本局</button>
+          </div>
+        </div>
+        <div class="countdown hide" id="pauseCountdown">
+          <div class="num" id="countNum">3</div>
+          <div class="cap">准备恢复，倒计时结束继续</div>
+        </div>
+      </div>
+    </section>
+
+    <p class="hint" id="gHint">点击红球得分，点空白扣准确率</p>
+  </section>
+
+  <!-- ================= 结算 ================= -->
+  <section class="view hide" id="resultView">
+    <div class="result-head">
+      <h2>训练结束</h2>
+      <div class="result-mode" id="resMode">网格射击 · 30 秒</div>
+    </div>
+
+    <div class="score-box">
+      <div class="label">总分</div>
+      <div class="score" id="resScore">0</div>
+      <div class="new-best" id="resNewBest"></div>
+    </div>
+
+    <div class="rating-box">
+      <span class="badge" id="resBadge">D 级 · 你是源哥吗？</span>
+      <span id="resDesc">球出来了就点，别发呆</span>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-cell">
+        <div class="label" id="resLabel0">命中</div>
+        <div class="v" id="resVal0">0</div>
+      </div>
+      <div class="result-cell">
+        <div class="label" id="resLabel1">准确率</div>
+        <div class="v" id="resVal1">0%</div>
+      </div>
+      <div class="result-cell">
+        <div class="label" id="resLabel2">平均反应</div>
+        <div class="v" id="resVal2">0ms</div>
+      </div>
+      <div class="result-cell">
+        <div class="label" id="resLabel3">每秒击杀</div>
+        <div class="v" id="resVal3">0.0</div>
+      </div>
+    </div>
+
+    <div class="queue-result hide" id="queueResult">
+      <span id="queueResultText">队列 1 / 2</span>
+      <button type="button" class="q-btn primary" id="nextBtn">下一项</button>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn" id="againBtn">再来一局</button>
+      <button type="button" class="btn ghost" id="backMenuBtn">换模式</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 配置 ================= */
+  var MODES = {
+    gridshot: {
+      name: '网格射击', en: 'GRIDSHOT', tag: '速度',
+      desc: '3×3 网格，同屏 3 个大球，打掉即补',
+      type: 'grid', size: 80, base: 300, count: 3, cols: 3, rows: 3,
+      hint: '3×3 大球，打掉一个补一个，别犹豫'
+    },
+    sixshot: {
+      name: '六目标射击', en: 'SIXSHOT', tag: '精准',
+      desc: '屏幕随机位置，6 球大小各不相同',
+      type: 'multi', size: 15, base: 620, count: 6,
+      hint: '小球大小各不同、随机分布，稳住手，宁慢勿空'
+    },
+    spidershot: {
+      name: '蜘蛛射击', en: 'SPIDERSHOT', tag: '甩枪',
+      desc: '中心 → 外围随机 → 回中心',
+      type: 'spider', size: 44, base: 520,
+      hint: '中心打完甩向外围，再甩回中心'
+    },
+    motion: {
+      name: '动态射击', en: 'MOTION SHOT', tag: '时机',
+      desc: '同屏 3 球，放大后缩小，消失算漏',
+      type: 'motion', size: 64, base: 700, count: 3, life: 2200,
+      hint: '同时 3 个球，趁最大时出手，消失会扣分'
+    },
+    microshot: {
+      name: '微观射击', en: 'MICROSHOT', tag: '微操',
+      desc: '小球在小区域内刷新，鼠标移动很短',
+      type: 'micro', size: 14, base: 350,
+      hint: '小球只在中间小区域刷新，小幅移动，精准点击'
+    },
+    tracking: {
+      name: '跟枪追踪', en: 'TRACKING', tag: '持续瞄准',
+      desc: '指针 / 手指贴住移动红球，进入范围即得分',
+      type: 'tracking', size: 34, base: 1700,
+      hint: '指针进入红球范围就持续得分，别跟丢'
+    }
+  };
+
+  var MODE_ORDER = ['gridshot', 'sixshot', 'spidershot', 'motion', 'microshot', 'tracking'];
+
+  // 总分评级（参考社区基准：新手 40-50k，进阶 70-80k，高手 100k+）
+  var TIERS = [
+    { min: 100000, badge: 'S 级 · 职业哥', desc: '听说绿龙要签你当步枪手', color: '#0f766e', bg: 'rgba(15,118,110,.10)' },
+    { min: 80000, badge: 'A 级 · 手速怪', desc: '你打不上神话是因为加班吗', color: '#0d9488', bg: 'rgba(13,148,136,.10)' },
+    { min: 60000, badge: 'B 级 · 普通人', desc: '昨天休息的还不错啊', color: '#2563eb', bg: 'rgba(37,99,235,.10)' },
+    { min: 40000, badge: 'C 级 · 老年人', desc: '上个世纪的老头', color: '#d97706', bg: 'rgba(217,119,6,.10)' },
+    { min: -1, badge: 'D 级 · 你是源哥吗？', desc: '球出来了就点，别发呆', color: '#dc2626', bg: 'rgba(220,38,38,.10)' }
+  ];
+
+  var BEST_KEY = 'aimsuite_best_v1';
+  var CURSOR_KEY = 'aimsuite_cursor_v1';
+
+  /* ================= DOM ================= */
+  var menuView = document.getElementById('menuView');
+  var gameView = document.getElementById('gameView');
+  var resultView = document.getElementById('resultView');
+
+  var modeGrid = document.getElementById('modeGrid');
+  var durSeg = document.getElementById('durSeg');
+  var cursorSeg = document.getElementById('cursorSeg');
+  var menuPill = document.getElementById('menuPill');
+
+  var exitBtn = document.getElementById('exitBtn');
+  var gName = document.getElementById('gName');
+  var gEn = document.getElementById('gEn');
+  var gHint = document.getElementById('gHint');
+  var hudTime = document.getElementById('hudTime');
+  var hudScore = document.getElementById('hudScore');
+  var hudLabel2 = document.getElementById('hudLabel2');
+  var hudVal2 = document.getElementById('hudVal2');
+  var hudUnit2 = document.getElementById('hudUnit2');
+  var hudLabel3 = document.getElementById('hudLabel3');
+  var hudVal3 = document.getElementById('hudVal3');
+  var hudUnit3 = document.getElementById('hudUnit3');
+  var hudLabel4 = document.getElementById('hudLabel4');
+  var hudVal4 = document.getElementById('hudVal4');
+  var hudUnit4 = document.getElementById('hudUnit4');
+
+  var arena = document.getElementById('arena');
+  var targetsLayer = document.getElementById('targetsLayer');
+  var crosshairEl = document.getElementById('crosshair');
+
+  var resMode = document.getElementById('resMode');
+  var resScore = document.getElementById('resScore');
+  var resNewBest = document.getElementById('resNewBest');
+  var resBadge = document.getElementById('resBadge');
+  var resDesc = document.getElementById('resDesc');
+  var resLabels = [document.getElementById('resLabel0'), document.getElementById('resLabel1'), document.getElementById('resLabel2'), document.getElementById('resLabel3')];
+  var resVals = [document.getElementById('resVal0'), document.getElementById('resVal1'), document.getElementById('resVal2'), document.getElementById('resVal3')];
+  var againBtn = document.getElementById('againBtn');
+  var backMenuBtn = document.getElementById('backMenuBtn');
+
+  var exportBtn = document.getElementById('exportBtn');
+  var importBtn = document.getElementById('importBtn');
+  var importFile = document.getElementById('importFile');
+  var queueSelect = document.getElementById('queueSelect');
+  var queueAddBtn = document.getElementById('queueAddBtn');
+  var queueStartBtn = document.getElementById('queueStartBtn');
+  var queueList = document.getElementById('queueList');
+  var heatGrid = document.getElementById('heatGrid');
+  var pauseLayer = document.getElementById('pauseLayer');
+  var pauseContent = document.getElementById('pauseContent');
+  var pauseCountdown = document.getElementById('pauseCountdown');
+  var countNum = document.getElementById('countNum');
+  var resumeBtn = document.getElementById('resumeBtn');
+  var quitBtn = document.getElementById('quitBtn');
+  var queueResult = document.getElementById('queueResult');
+  var queueResultText = document.getElementById('queueResultText');
+  var nextBtn = document.getElementById('nextBtn');
+
+  /* ================= 工具 ================= */
+  function now() {
+    return (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+  }
+
+  function eventTime(e) {
+    var p = now();
+    var t = (e && typeof e.timeStamp === 'number') ? e.timeStamp : 0;
+    if (t > 0 && t <= p + 5 && p - t < 500) return t;
+    return p;
+  }
+
+  function fmt(n) {
+    var s = String(Math.round(n));
+    var out = '';
+    while (s.length > 3) {
+      out = ',' + s.slice(-3) + out;
+      s = s.slice(0, -3);
+    }
+    return s + out;
+  }
+
+  function tierOf(score) {
+    for (var i = 0; i < TIERS.length; i++) {
+      if (score >= TIERS[i].min) return TIERS[i];
+    }
+    return TIERS[TIERS.length - 1];
+  }
+
+  /* ================= 本地积分记录 ================= */
+  var DATA_KEY = 'aimsuite_data_v2';
+  var MAX_RECORDS = 50;
+
+  var store = { records: {}, daily: {} };
+
+  function dateKey(ts) {
+    var d = new Date(ts);
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  function loadData() {
+    store = { records: {}, daily: {} };
+    try {
+      var raw = window.localStorage.getItem(DATA_KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && typeof d === 'object') {
+          if (d.records && typeof d.records === 'object') store.records = d.records;
+          if (d.daily && typeof d.daily === 'object') store.daily = d.daily;
+          return;
+        }
+      }
+      // 从旧版「仅最佳分」迁移
+      var oldRaw = window.localStorage.getItem(BEST_KEY);
+      if (oldRaw) {
+        var old = JSON.parse(oldRaw);
+        if (old && typeof old === 'object') {
+          for (var key in old) {
+            if (!old.hasOwnProperty(key)) continue;
+            var rec = old[key];
+            if (rec && typeof rec.score === 'number') {
+              store.records[key] = [{
+                score: rec.score,
+                dur: rec.dur || 30,
+                acc: null,
+                avgRt: null,
+                kps: null,
+                ts: Date.now(),
+                legacy: true
+              }];
+            }
+          }
+        }
+      }
+    } catch (err) {
+      store = { records: {}, daily: {} };
+    }
+  }
+
+  function saveData() {
+    try {
+      window.localStorage.setItem(DATA_KEY, JSON.stringify({
+        version: 2,
+        records: store.records,
+        daily: store.daily
+      }));
+    } catch (err) {
+      // 隐私模式或禁用存储时忽略
+    }
+  }
+
+  function modeRecords(key) {
+    var arr = store.records[key];
+    return (arr && typeof arr.length === 'number') ? arr : [];
+  }
+
+  function showToast(text) {
+    var el = document.getElementById('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.className = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.style.display = 'block';
+    if (showToast.tid) clearTimeout(showToast.tid);
+    showToast.tid = setTimeout(function () {
+      el.style.display = 'none';
+    }, 2400);
+  }
+
+  function sparklineSVG(scores) {
+    if (!scores || !scores.length) return '';
+    var w = 300, h = 62, padX = 8, padY = 10;
+    var min = scores[0], max = scores[0];
+    var i;
+    for (i = 1; i < scores.length; i++) {
+      if (scores[i] < min) min = scores[i];
+      if (scores[i] > max) max = scores[i];
+    }
+    var span = (max - min) || 1;
+    var n = scores.length;
+    var coords = [];
+    for (i = 0; i < n; i++) {
+      var x = (n === 1) ? (w / 2) : (padX + i * (w - padX * 2) / (n - 1));
+      var y = h - padY - ((scores[i] - min) / span) * (h - padY * 2);
+      coords.push({ x: x, y: y });
+    }
+
+    // 平滑曲线路径（二次贝塞尔穿过相邻点中点）
+    var linePath = 'M' + coords[0].x.toFixed(1) + ',' + coords[0].y.toFixed(1);
+    if (n === 1) {
+      linePath += ' L' + (coords[0].x + 0.1).toFixed(1) + ',' + coords[0].y.toFixed(1);
+    } else {
+      for (i = 1; i < n - 1; i++) {
+        var mx = (coords[i].x + coords[i + 1].x) / 2;
+        var my = (coords[i].y + coords[i + 1].y) / 2;
+        linePath += ' Q' + coords[i].x.toFixed(1) + ',' + coords[i].y.toFixed(1) + ' ' + mx.toFixed(1) + ',' + my.toFixed(1);
+      }
+      linePath += ' L' + coords[n - 1].x.toFixed(1) + ',' + coords[n - 1].y.toFixed(1);
+    }
+    var areaPath = linePath + ' L' + coords[n - 1].x.toFixed(1) + ',' + (h - 1) + ' L' + coords[0].x.toFixed(1) + ',' + (h - 1) + ' Z';
+
+    var last = coords[n - 1];
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">';
+    svg += '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#4f46e5" stop-opacity="0.20"></stop>' +
+      '<stop offset="100%" stop-color="#4f46e5" stop-opacity="0"></stop></linearGradient></defs>';
+    svg += '<path d="' + areaPath + '" fill="url(#sg)"></path>';
+    svg += '<path d="' + linePath + '" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>';
+    // 末端标记：竖线 + 小方点，避免非等比缩放被拉扁
+    svg += '<line x1="' + last.x.toFixed(1) + '" y1="' + (last.y - 4).toFixed(1) + '" x2="' + last.x.toFixed(1) + '" y2="' + (last.y + 4).toFixed(1) + '" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></line>';
+    svg += '</svg>';
+    return svg;
+  }
+
+  function buildRecBoxHTML(key) {
+    var arr = modeRecords(key);
+    if (!arr.length) {
+      return '<div class="rec-nums"><span>平均 <b>--</b></span><span>最高 <b>--</b></span></div>' +
+        '<div class="rec-empty">暂无积分记录</div>';
+    }
+    var sum = 0, max = -Infinity;
+    for (var i = 0; i < arr.length; i++) {
+      sum += arr[i].score;
+      if (arr[i].score > max) max = arr[i].score;
+    }
+    var avg = Math.round(sum / arr.length);
+    var last = arr.slice(-10).map(function (r) { return r.score; });
+    return '<div class="rec-nums"><span>平均 <b>' + fmt(avg) + '</b></span><span>最高 <b>' + fmt(max) + '</b></span></div>' +
+      '<div class="rec-cap">近 ' + last.length + ' 场走势</div>' +
+      '<div class="rec-chart">' + sparklineSVG(last) + '</div>';
+  }
+
+  /* ================= 全局状态 ================= */
+  var currentDur = 30000;
+  var selectedMode = 'gridshot';
+  var cursorStyle = 'cross';
+
+  function loadCursor() {
+    try {
+      var v = window.localStorage.getItem(CURSOR_KEY);
+      if (v === 'cross' || v === 'dot' || v === 'ring' || v === 'system') return v;
+    } catch (err) {
+      // ignore
+    }
+    return 'cross';
+  }
+
+  function saveCursor(v) {
+    try {
+      window.localStorage.setItem(CURSOR_KEY, v);
+    } catch (err) {
+      // ignore
+    }
+  }
+
+  function applyCursor() {
+    arena.setAttribute('data-cursor', cursorStyle === 'system' ? '' : 'none');
+    crosshairEl.className = 'crosshair ' + cursorStyle;
+    crosshairEl.style.display = 'none';
+    var kids = cursorSeg.getElementsByTagName('button');
+    for (var i = 0; i < kids.length; i++) {
+      kids[i].className = (kids[i].getAttribute('data-cursor') === cursorStyle) ? 'on' : '';
+    }
+  }
+
+  function updateCrosshair(clientX, clientY) {
+    if (!G.running || G.paused || cursorStyle === 'system') {
+      crosshairEl.style.display = 'none';
+      return;
+    }
+    var ar = arena.getBoundingClientRect();
+    var x = clientX - ar.left;
+    var y = clientY - ar.top;
+    if (x < 0 || y < 0 || x > ar.width || y > ar.height) {
+      crosshairEl.style.display = 'none';
+      return;
+    }
+    crosshairEl.style.left = x + 'px';
+    crosshairEl.style.top = y + 'px';
+    crosshairEl.style.display = 'block';
+  }
+
+  var G = {
+    running: false,
+    modeKey: null,
+    mode: null,
+    dur: 30000,
+    endAt: 0,
+    timerId: null,
+    rafId: null,
+    targets: [],
+    hits: 0,
+    misses: 0,
+    leaks: 0,
+    reactionSum: 0,
+    lastKillAt: null,
+    killScoreSum: 0,
+    spiderPhase: 'center',
+    side: 'left',
+    gen: 0,
+    lastX: -999,
+    lastY: -999,
+    pointerX: 0,
+    pointerY: 0,
+    hasPointer: false,
+    hitTimeMs: 0,
+    lastFrame: 0,
+    nextDirAt: 0,
+    vx: 0,
+    vy: 0,
+    lastHudAt: 0,
+    paused: false,
+    pauseAt: 0,
+    resuming: false,
+    resumeTimerId: null,
+    timers: [],
+    inQueue: false
+  };
+
+  var queue = [];
+  var queueActive = false;
+  var queueIndex = 0;
+  var HEAT_WEEKS = 18;
+
+  /* ================= 菜单 ================= */
+  function renderMenu() {
+    modeGrid.innerHTML = '';
+    for (var i = 0; i < MODE_ORDER.length; i++) {
+      (function (key) {
+        var m = MODES[key];
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'mode-card';
+        card.setAttribute('data-mode', key);
+
+        var row = document.createElement('div');
+        row.className = 'row';
+
+        var left = document.createElement('div');
+        var nm = document.createElement('span');
+        nm.className = 'name';
+        nm.textContent = m.name;
+        var en = document.createElement('span');
+        en.className = 'en';
+        en.textContent = m.en;
+        left.appendChild(nm);
+        left.appendChild(en);
+
+        var tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = m.tag;
+
+        row.appendChild(left);
+        row.appendChild(tag);
+        card.appendChild(row);
+
+        var desc = document.createElement('div');
+        desc.className = 'desc';
+        desc.textContent = m.desc;
+        card.appendChild(desc);
+
+        var recBox = document.createElement('div');
+        recBox.className = 'rec-box';
+        recBox.innerHTML = buildRecBoxHTML(key);
+        card.appendChild(recBox);
+
+        card.addEventListener('click', function () {
+          queueActive = false;
+          startGame(key);
+        });
+        modeGrid.appendChild(card);
+      })(MODE_ORDER[i]);
+    }
+    menuPill.textContent = (currentDur / 1000) + ' 秒 · 评级按总分';
+    renderQueueUI();
+    renderHeatmap();
+  }
+
+  /* ================= 训练队列 ================= */
+  function renderQueueUI() {
+    var prev = queueSelect.value;
+    queueSelect.innerHTML = '';
+    for (var i = 0; i < MODE_ORDER.length; i++) {
+      var opt = document.createElement('option');
+      opt.value = MODE_ORDER[i];
+      opt.textContent = MODES[MODE_ORDER[i]].name;
+      queueSelect.appendChild(opt);
+    }
+    if (prev) queueSelect.value = prev;
+
+    queueList.innerHTML = '';
+    if (!queue.length) {
+      var empty = document.createElement('span');
+      empty.className = 'q-empty';
+      empty.textContent = '队列为空，从上面选择任务加入，再按顺序开打';
+      queueList.appendChild(empty);
+    } else {
+      for (var j = 0; j < queue.length; j++) {
+        (function (idx) {
+          var key = queue[idx];
+          var item = document.createElement('span');
+          item.className = 'q-item';
+
+          var num = document.createElement('span');
+          num.className = 'idx';
+          num.textContent = String(idx + 1) + '.';
+          item.appendChild(num);
+
+          var label = document.createElement('span');
+          label.textContent = MODES[key].name;
+          item.appendChild(label);
+
+          var up = document.createElement('button');
+          up.type = 'button';
+          up.textContent = '↑';
+          up.title = '前移';
+          up.disabled = (idx === 0);
+          up.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (idx > 0) {
+              var tmp = queue[idx - 1];
+              queue[idx - 1] = queue[idx];
+              queue[idx] = tmp;
+              renderQueueUI();
+            }
+          });
+          item.appendChild(up);
+
+          var down = document.createElement('button');
+          down.type = 'button';
+          down.textContent = '↓';
+          down.title = '后移';
+          down.disabled = (idx === queue.length - 1);
+          down.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (idx < queue.length - 1) {
+              var tmp2 = queue[idx + 1];
+              queue[idx + 1] = queue[idx];
+              queue[idx] = tmp2;
+              renderQueueUI();
+            }
+          });
+          item.appendChild(down);
+
+          var rm = document.createElement('button');
+          rm.type = 'button';
+          rm.textContent = '×';
+          rm.title = '移除';
+          rm.addEventListener('click', function (e) {
+            e.stopPropagation();
+            queue.splice(idx, 1);
+            renderQueueUI();
+          });
+          item.appendChild(rm);
+
+          queueList.appendChild(item);
+        })(j);
+      }
+    }
+    queueStartBtn.disabled = !queue.length;
+  }
+
+  /* ================= 每日训练强度热力图 ================= */
+  function renderHeatmap() {
+    heatGrid.innerHTML = '';
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var dow = (today.getDay() + 6) % 7; // 周一为 0
+    var start = new Date(today.getTime());
+    start.setDate(start.getDate() - (dow + (HEAT_WEEKS - 1) * 7));
+
+    var frag = document.createDocumentFragment();
+    var totalDays = HEAT_WEEKS * 7;
+    for (var i = 0; i < totalDays; i++) {
+      var d = new Date(start.getTime());
+      d.setDate(start.getDate() + i);
+      var cell = document.createElement('div');
+      if (d.getTime() > today.getTime()) {
+        cell.className = 'heat-cell future';
+      } else {
+        var k = dateKey(d.getTime());
+        var info = store.daily[k];
+        var sec = (info && typeof info.sec === 'number') ? info.sec : 0;
+        var games = (info && typeof info.games === 'number') ? info.games : 0;
+        var lv = 0;
+        if (sec > 0) {
+          lv = 1;
+          if (sec >= 300) lv = 4;
+          else if (sec >= 150) lv = 3;
+          else if (sec >= 60) lv = 2;
+        }
+        cell.className = 'heat-cell' + (lv ? ' lv' + lv : '');
+        cell.title = k + ' · ' + games + ' 局 · ' + Math.round(sec) + ' 秒';
+      }
+      frag.appendChild(cell);
+    }
+    heatGrid.appendChild(frag);
+  }
+
+  durSeg.addEventListener('click', function (e) {
+    var btn = e.target;
+    if (!btn || !btn.getAttribute) return;
+    var d = btn.getAttribute('data-dur');
+    if (!d) return;
+    currentDur = parseInt(d, 10) * 1000;
+    var kids = durSeg.getElementsByTagName('button');
+    for (var i = 0; i < kids.length; i++) {
+      kids[i].className = (kids[i].getAttribute('data-dur') === d) ? 'on' : '';
+    }
+    renderMenu();
+  });
+
+  cursorSeg.addEventListener('click', function (e) {
+    var btn = e.target;
+    if (!btn || !btn.getAttribute) return;
+    var c = btn.getAttribute('data-cursor');
+    if (!c) return;
+    cursorStyle = c;
+    saveCursor(c);
+    applyCursor();
+  });
+
+  /* ================= 目标管理 ================= */
+  function clearTargets() {
+    G.gen++;
+    for (var i = 0; i < G.targets.length; i++) {
+      var o = G.targets[i];
+      o.alive = false;
+      if (o.el && o.el.parentNode) o.el.parentNode.removeChild(o.el);
+    }
+    G.targets = [];
+  }
+
+  function removeTarget(o) {
+    o.alive = false;
+    for (var i = 0; i < G.targets.length; i++) {
+      if (G.targets[i] === o) {
+        G.targets.splice(i, 1);
+        break;
+      }
+    }
+    if (o.el && o.el.parentNode) o.el.parentNode.removeChild(o.el);
+  }
+
+  function createTarget(size, x, y, extraClass) {
+    var el = document.createElement('div');
+    var cls = 'tg';
+    if (extraClass) cls += ' ' + extraClass;
+    else if (size <= 22) cls += ' tiny';
+    else if (size <= 32) cls += ' small';
+    el.className = cls;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = Math.round(x) + 'px';
+    el.style.top = Math.round(y) + 'px';
+    targetsLayer.appendChild(el);
+    return { el: el, size: size, x: x, y: y, spawnAt: now(), expireAt: 0, cell: -1, alive: true };
+  }
+
+  // 对齐到目标真正上屏那一帧再起表
+  function alignSpawn(o) {
+    o.spawnAt = now();
+    var token = G.gen;
+    if (window.requestAnimationFrame) {
+      requestAnimationFrame(function (ts) {
+        if (!G.running || token !== G.gen) return;
+        var t = (typeof ts === 'number' && ts > 0) ? ts : now();
+        if (t > o.spawnAt) o.spawnAt = t;
+      });
+    }
+  }
+
+  function arenaSize() {
+    return { w: arena.clientWidth, h: arena.clientHeight };
+  }
+
+  /* ---------- 网格模式 ---------- */
+  function spawnOneGrid() {
+    var sz = arenaSize();
+    var cols = G.mode.cols || 5;
+    var rows = G.mode.rows || 5;
+    var used = {};
+    for (var i = 0; i < G.targets.length; i++) {
+      if (G.targets[i].cell >= 0) used[G.targets[i].cell] = true;
+    }
+    var free = [];
+    for (var c = 0; c < rows * cols; c++) {
+      if (!used[c]) free.push(c);
+    }
+    if (!free.length) return;
+    var cell = free[Math.floor(Math.random() * free.length)];
+    var col = cell % cols;
+    var row = Math.floor(cell / cols);
+    // 网格整体居中，更紧凑
+    var minDim = Math.min(sz.w, sz.h);
+    var board = minDim * 0.56;
+    var need = Math.max(cols, rows) * (G.mode.size + 12);
+    if (board < need) board = need;
+    if (board > minDim - 12) board = Math.max(40, minDim - 12);
+    var cw = board / cols;
+    var ch = board / rows;
+    var ox = (sz.w - board) / 2;
+    var oy = (sz.h - board) / 2;
+    var size = G.mode.size;
+    var x = ox + (col + 0.5) * cw - size / 2;
+    var y = oy + (row + 0.5) * ch - size / 2;
+    var o = createTarget(size, x, y);
+    o.cell = cell;
+    G.targets.push(o);
+    alignSpawn(o);
+  }
+
+  /* ---------- 六目标：全屏随机、大小各不相同 ---------- */
+  function spawnOneMulti() {
+    var sz = arenaSize();
+    var pad = 10;
+    var usedSizes = {};
+    for (var a = 0; a < G.targets.length; a++) {
+      usedSizes[G.targets[a].size] = true;
+    }
+    var avail = [];
+    for (var s = 10; s <= 18; s++) {
+      if (!usedSizes[s]) avail.push(s);
+    }
+    var size = avail.length ? avail[Math.floor(Math.random() * avail.length)] : 14;
+    var maxX = Math.max(pad, sz.w - size - pad);
+    var maxY = Math.max(pad, sz.h - size - pad);
+    var x = pad, y = pad;
+    for (var i = 0; i < 50; i++) {
+      x = pad + Math.random() * (maxX - pad);
+      y = pad + Math.random() * (maxY - pad);
+      var cx = x + size / 2;
+      var cy = y + size / 2;
+      var ok = true;
+      for (var j = 0; j < G.targets.length; j++) {
+        var t = G.targets[j];
+        var tx = t.x + t.size / 2;
+        var ty = t.y + t.size / 2;
+        var dx = cx - tx;
+        var dy = cy - ty;
+        var minD = (size + t.size) / 2 + 14;
+        if (dx * dx + dy * dy < minD * minD) { ok = false; break; }
+      }
+      if (ok) break;
+    }
+    var o = createTarget(size, x, y);
+    G.targets.push(o);
+    alignSpawn(o);
+  }
+
+  /* ---------- 微观：小区域内随机刷新 ---------- */
+  function spawnMicro() {
+    var sz = arenaSize();
+    var size = G.mode.size;
+    var rw = Math.min(190, sz.w * 0.28);
+    var rh = Math.min(130, sz.h * 0.3);
+    if (rw < size + 20) rw = size + 20;
+    if (rh < size + 20) rh = size + 20;
+    var rx = (sz.w - rw) / 2;
+    var ry = (sz.h - rh) / 2;
+    var minX = rx + 6;
+    var maxX = rx + rw - size - 6;
+    var minY = ry + 6;
+    var maxY = ry + rh - size - 6;
+    if (maxX < minX) maxX = minX;
+    if (maxY < minY) maxY = minY;
+    var x = minX, y = minY;
+    for (var i = 0; i < 12; i++) {
+      x = minX + Math.random() * (maxX - minX);
+      y = minY + Math.random() * (maxY - minY);
+      var dx = x - G.lastX;
+      var dy = y - G.lastY;
+      if (dx * dx + dy * dy > 18 * 18) break;
+    }
+    G.lastX = x;
+    G.lastY = y;
+    var o = createTarget(size, x, y);
+    G.targets.push(o);
+    alignSpawn(o);
+  }
+
+  /* ---------- 蜘蛛模式 ---------- */
+  function spawnSpiderCenter() {
+    var sz = arenaSize();
+    var size = G.mode.size;
+    var o = createTarget(size, (sz.w - size) / 2, (sz.h - size) / 2);
+    G.targets.push(o);
+    alignSpawn(o);
+  }
+
+  function spawnSpiderOuter() {
+    var sz = arenaSize();
+    var size = Math.round(34 + Math.random() * 20);
+    var cx = sz.w / 2;
+    var cy = sz.h / 2;
+    var maxRx = sz.w / 2 - size / 2 - 8;
+    var maxRy = sz.h / 2 - size / 2 - 8;
+    if (maxRx < 10) maxRx = 10;
+    if (maxRy < 10) maxRy = 10;
+    var angle = Math.random() * Math.PI * 2;
+    var f = 0.72 + Math.random() * 0.28;
+    var px = cx + Math.cos(angle) * maxRx * f;
+    var py = cy + Math.sin(angle) * maxRy * f;
+    var o = createTarget(size, px - size / 2, py - size / 2);
+    G.targets.push(o);
+    alignSpawn(o);
+  }
+
+  /* ---------- 动态模式 ---------- */
+  function spawnMotion() {
+    var sz = arenaSize();
+    var size = G.mode.size; // 64
+    var pad = 8;
+    var minX = pad + size / 2;
+    var maxX = sz.w - pad - size / 2;
+    var minY = pad + size / 2;
+    var maxY = sz.h - pad - size / 2;
+    if (maxX < minX) maxX = minX;
+    if (maxY < minY) maxY = minY;
+    var cx = minX + Math.random() * (maxX - minX);
+    var cy = minY + Math.random() * (maxY - minY);
+
+    var el = document.createElement('div');
+    el.className = 'tg motion';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = Math.round(cx - size / 2) + 'px';
+    el.style.top = Math.round(cy - size / 2) + 'px';
+    el.style.animationDuration = G.mode.life + 'ms';
+    targetsLayer.appendChild(el);
+
+    var o = { el: el, size: size, x: cx - size / 2, y: cy - size / 2, spawnAt: now(), expireAt: now() + G.mode.life, cell: -1, alive: true };
+    G.targets.push(o);
+    alignSpawn(o);
+    o.expireAt = o.spawnAt + G.mode.life;
+
+    later(function () {
+      if (!G.running || !o.alive) return;
+      // 仍然存活说明漏掉了
+      G.leaks++;
+      removeTarget(o);
+      spawnMotion();
+      updateHud();
+    }, G.mode.life + 30);
+  }
+
+  /* ---------- 跟枪模式 ---------- */
+  function spawnTracking() {
+    var sz = arenaSize();
+    var size = G.mode.size;
+    var el = document.createElement('div');
+    el.className = 'tg track';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    targetsLayer.appendChild(el);
+
+    var o = {
+      el: el,
+      size: size,
+      spawnAt: now(),
+      x: 40 + Math.random() * Math.max(10, sz.w - size - 80),
+      y: 30 + Math.random() * Math.max(10, sz.h - size - 60)
+    };
+    el.style.transform = 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px)';
+    G.targets.push(o);
+    pickTrackVelocity();
+    G.lastFrame = now();
+    G.nextDirAt = now() + 500 + Math.random() * 600;
+    G.hasPointer = false;
+    G.hitTimeMs = 0;
+    G.lastHudAt = now();
+    G.rafId = requestAnimationFrame(trackingLoop);
+  }
+
+  function pickTrackVelocity() {
+    var speed = 190 + Math.random() * 140;
+    var ang = Math.random() * Math.PI * 2;
+    G.vx = Math.cos(ang) * speed;
+    G.vy = Math.sin(ang) * speed;
+  }
+
+  function trackingLoop() {
+    if (!G.running || !G.mode || G.mode.type !== 'tracking') return;
+    if (G.paused) {
+      G.lastFrame = now();
+      G.rafId = requestAnimationFrame(trackingLoop);
+      return;
+    }
+    var t = now();
+    var dt = t - G.lastFrame;
+    if (dt < 0) dt = 0;
+    if (dt > 60) dt = 60;
+    G.lastFrame = t;
+
+    var o = G.targets[0];
+    if (!o) return;
+    var sz = arenaSize();
+    var size = o.size;
+    var pad = 4;
+
+    if (t >= G.nextDirAt) {
+      pickTrackVelocity();
+      G.nextDirAt = t + 500 + Math.random() * 700;
+    }
+
+    o.x += G.vx * dt / 1000;
+    o.y += G.vy * dt / 1000;
+
+    if (o.x < pad) { o.x = pad; G.vx = Math.abs(G.vx); }
+    if (o.x > sz.w - size - pad) { o.x = sz.w - size - pad; G.vx = -Math.abs(G.vx); }
+    if (o.y < pad) { o.y = pad; G.vy = Math.abs(G.vy); }
+    if (o.y > sz.h - size - pad) { o.y = sz.h - size - pad; G.vy = -Math.abs(G.vy); }
+
+    o.el.style.transform = 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px)';
+
+    if (G.hasPointer) {
+      var ar = arena.getBoundingClientRect();
+      var px = G.pointerX - ar.left;
+      var py = G.pointerY - ar.top;
+      var cx = o.x + size / 2;
+      var cy = o.y + size / 2;
+      var dx = px - cx;
+      var dy = py - cy;
+      var rad = size / 2 + 2;
+      if (dx * dx + dy * dy <= rad * rad) {
+        G.hitTimeMs += dt;
+      }
+    }
+
+    if (t - G.lastHudAt > 100) {
+      G.lastHudAt = t;
+      updateTimeDisplay();
+      updateHud();
+    }
+
+    if (now() >= G.endAt) {
+      endGame();
+      return;
+    }
+    G.rafId = requestAnimationFrame(trackingLoop);
+  }
+
+  /* ================= 计分 ================= */
+  function currentAccuracy() {
+    if (G.mode && G.mode.type === 'tracking') {
+      return G.dur > 0 ? (G.hitTimeMs / G.dur) : 0;
+    }
+    var total = G.hits + G.misses;
+    return total ? (G.hits / total) : 0;
+  }
+
+  function currentScore() {
+    if (!G.mode) return 0;
+    var durSec = G.dur / 1000;
+    var scale = 60 / durSec;
+    if (G.mode.type === 'tracking') {
+      return (G.hitTimeMs / 1000) * G.mode.base * scale;
+    }
+    var baseSum = G.killScoreSum;
+    if (G.mode.type === 'motion') {
+      baseSum -= G.leaks * G.mode.base * 0.6;
+    }
+    if (baseSum < 0) baseSum = 0;
+    var score = baseSum * currentAccuracy() * scale;
+    if (!isFinite(score) || score < 0) score = 0;
+    return score;
+  }
+
+  function registerKill(t, o) {
+    var interval = (G.lastKillAt === null) ? 1 : (t - G.lastKillAt) / 1000;
+    if (interval < 0) interval = 0;
+    var factor = 1 + 1.8 * Math.max(0, 1 - interval);
+    G.killScoreSum += G.mode.base * factor;
+    G.lastKillAt = t;
+    G.hits++;
+
+    var rt = t - o.spawnAt;
+    if (rt < 1) rt = 1;
+    if (rt > 6000) rt = 6000;
+    G.reactionSum += rt;
+  }
+
+  function updateHud() {
+    if (!G.mode) return;
+    hudScore.textContent = fmt(currentScore());
+    if (G.mode.type === 'tracking') {
+      hudLabel2.textContent = '命中率';
+      hudVal2.textContent = String(Math.round(currentAccuracy() * 100));
+      hudUnit2.textContent = '%';
+      hudLabel3.textContent = '有效命中';
+      hudVal3.textContent = (G.hitTimeMs / 1000).toFixed(1);
+      hudUnit3.textContent = 's';
+      hudLabel4.textContent = '每秒得分';
+      hudVal4.textContent = fmt(currentScore() / (G.dur / 1000));
+      hudUnit4.textContent = '';
+    } else {
+      hudLabel2.textContent = '命中';
+      hudVal2.textContent = String(G.hits);
+      hudUnit2.textContent = '次';
+      hudLabel3.textContent = '准确率';
+      var total = G.hits + G.misses;
+      hudVal3.textContent = total ? String(Math.round(G.hits / total * 100)) : '--';
+      hudUnit3.textContent = '%';
+      hudLabel4.textContent = G.mode.type === 'motion' ? '漏球' : '平均反应';
+      if (G.mode.type === 'motion') {
+        hudVal4.textContent = String(G.leaks);
+        hudUnit4.textContent = '个';
+      } else {
+        hudVal4.textContent = G.hits ? String(Math.round(G.reactionSum / G.hits)) : '--';
+        hudUnit4.textContent = 'ms';
+      }
+    }
+  }
+
+  function updateTimeDisplay() {
+    var left = G.endAt - now();
+    if (left < 0) left = 0;
+    hudTime.textContent = String(Math.ceil(left / 1000));
+  }
+
+  /* ================= 可暂停定时器 ================= */
+  function later(fn, ms) {
+    var item = { fn: fn, remain: ms, fireAt: now() + ms, id: null };
+    armTimer(item, ms);
+    G.timers.push(item);
+    return item;
+  }
+
+  function armTimer(item, ms) {
+    item.fireAt = now() + ms;
+    item.id = setTimeout(function () {
+      item.id = null;
+      if (!G.running || G.paused) return;
+      removeTimerItem(item);
+      item.fn();
+    }, ms);
+  }
+
+  function removeTimerItem(item) {
+    for (var i = 0; i < G.timers.length; i++) {
+      if (G.timers[i] === item) {
+        G.timers.splice(i, 1);
+        break;
+      }
+    }
+  }
+
+  function clearGameTimers() {
+    for (var i = 0; i < G.timers.length; i++) {
+      if (G.timers[i].id !== null) clearTimeout(G.timers[i].id);
+    }
+    G.timers = [];
+  }
+
+  function holdGameTimers() {
+    var t = now();
+    for (var i = 0; i < G.timers.length; i++) {
+      var item = G.timers[i];
+      if (item.id !== null) {
+        clearTimeout(item.id);
+        item.id = null;
+      }
+      item.remain = Math.max(0, item.fireAt - t);
+    }
+  }
+
+  function resumeGameTimers() {
+    for (var i = 0; i < G.timers.length; i++) {
+      var item = G.timers[i];
+      if (item.id === null) armTimer(item, item.remain);
+    }
+  }
+
+  /* ================= 暂停 / 继续 ================= */
+  function pauseGame() {
+    if (!G.running || G.paused) return;
+    G.paused = true;
+    G.resuming = false;
+    G.pauseAt = now();
+    holdGameTimers();
+    arena.className = 'arena paused';
+    pauseLayer.className = 'pause-layer';
+    pauseContent.className = '';
+    pauseCountdown.className = 'countdown hide';
+    crosshairEl.style.display = 'none';
+  }
+
+  // 点继续 / 按 Esc 后先走 3-2-1 倒计时，游戏仍保持冻结，倒计时结束才真正恢复
+  function requestResume() {
+    if (!G.running || !G.paused || G.resuming) return;
+    G.resuming = true;
+    pauseContent.className = 'hide';
+    pauseCountdown.className = 'countdown';
+    var n = 3;
+    countNum.textContent = String(n);
+    function tick() {
+      G.resumeTimerId = null;
+      if (!G.running || !G.paused) return;
+      n--;
+      if (n <= 0) {
+        G.resuming = false;
+        resumeGame();
+        return;
+      }
+      countNum.textContent = String(n);
+      G.resumeTimerId = setTimeout(tick, 1000);
+    }
+    G.resumeTimerId = setTimeout(tick, 1000);
+  }
+
+  function resumeGame() {
+    if (!G.running || !G.paused) return;
+    if (G.resumeTimerId !== null) {
+      clearTimeout(G.resumeTimerId);
+      G.resumeTimerId = null;
+    }
+    G.resuming = false;
+    var elapsed = now() - G.pauseAt;
+    G.paused = false;
+    G.endAt += elapsed;
+    G.lastFrame = now();
+    if (G.nextDirAt) G.nextDirAt += elapsed;
+    resumeGameTimers();
+    arena.className = 'arena';
+    pauseLayer.className = 'pause-layer hide';
+    pauseContent.className = '';
+    pauseCountdown.className = 'countdown hide';
+    updateTimeDisplay();
+    if (G.mode && G.mode.type === 'tracking') updateHud();
+  }
+
+  /* ================= 开局 ================= */
+  function showView(v) {
+    menuView.className = (v === 'menu') ? 'view' : 'view hide';
+    gameView.className = (v === 'game') ? 'view' : 'view hide';
+    resultView.className = (v === 'result') ? 'view' : 'view hide';
+  }
+
+  function setupTargets() {
+    var type = G.mode.type;
+    if (type === 'grid') {
+      for (var i = 0; i < G.mode.count; i++) spawnOneGrid();
+    } else if (type === 'multi') {
+      for (var j = 0; j < G.mode.count; j++) spawnOneMulti();
+    } else if (type === 'micro') {
+      spawnMicro();
+    } else if (type === 'spider') {
+      G.spiderPhase = 'center';
+      spawnSpiderCenter();
+    } else if (type === 'motion') {
+      // 三个球依次间隔一小段时间出现
+      spawnMotion();
+      var delays = [380, 760];
+      for (var k = 0; k < delays.length && k < G.mode.count - 1; k++) {
+        later((function () {
+          return function () {
+            if (G.mode && G.mode.type === 'motion') spawnMotion();
+          };
+        })(), delays[k]);
+      }
+    } else if (type === 'tracking') {
+      spawnTracking();
+    }
+  }
+
+  function afterHit(o, t) {
+    registerKill(t, o);
+    removeTarget(o);
+    var type = G.mode.type;
+    if (type === 'grid') {
+      spawnOneGrid();
+    } else if (type === 'multi') {
+      spawnOneMulti();
+    } else if (type === 'micro') {
+      spawnMicro();
+    } else if (type === 'motion') {
+      spawnMotion();
+    } else if (type === 'spider') {
+      if (G.spiderPhase === 'center') {
+        G.spiderPhase = 'outer';
+        spawnSpiderOuter();
+      } else {
+        G.spiderPhase = 'center';
+        spawnSpiderCenter();
+      }
+    }
+    updateHud();
+  }
+
+  function startGame(modeKey) {
+    if (!MODES[modeKey]) return;
+    stopGame();
+
+    selectedMode = modeKey;
+    G.modeKey = modeKey;
+    G.mode = MODES[modeKey];
+    G.dur = currentDur;
+    G.running = true;
+    G.hits = 0;
+    G.misses = 0;
+    G.leaks = 0;
+    G.reactionSum = 0;
+    G.lastKillAt = null;
+    G.killScoreSum = 0;
+    G.targets = [];
+    G.hasPointer = false;
+    G.hitTimeMs = 0;
+    G.lastX = -999;
+    G.lastY = -999;
+    G.startAt = now();
+    G.endAt = G.startAt + G.dur;
+    G.lastHudAt = now();
+    G.paused = false;
+    G.pauseAt = 0;
+    G.inQueue = queueActive;
+    arena.className = 'arena';
+    pauseLayer.className = 'pause-layer hide';
+
+    showView('game');
+    crosshairEl.style.display = 'none';
+    gName.textContent = G.mode.name;
+    gEn.textContent = G.mode.en;
+    gHint.textContent = G.mode.hint;
+
+    hudScore.textContent = '0';
+    hudTime.textContent = String(Math.ceil(G.dur / 1000));
+    updateHud();
+    updateTimeDisplay();
+
+    setupTargets();
+
+    G.timerId = setInterval(function () {
+      if (!G.running || G.paused) return;
+      updateTimeDisplay();
+      if (G.mode.type !== 'tracking') updateHud();
+      if (now() >= G.endAt) endGame();
+    }, 100);
+  }
+
+  function stopGame() {
+    if (G.timerId !== null) {
+      clearInterval(G.timerId);
+      G.timerId = null;
+    }
+    if (G.rafId !== null && window.cancelAnimationFrame) {
+      cancelAnimationFrame(G.rafId);
+      G.rafId = null;
+    }
+    clearGameTimers();
+    if (G.resumeTimerId !== null) {
+      clearTimeout(G.resumeTimerId);
+      G.resumeTimerId = null;
+    }
+    G.paused = false;
+    G.resuming = false;
+    clearTargets();
+    G.hasPointer = false;
+    arena.className = 'arena';
+    pauseLayer.className = 'pause-layer hide';
+    pauseContent.className = '';
+    pauseCountdown.className = 'countdown hide';
+    crosshairEl.style.display = 'none';
+  }
+
+  /* ================= 结算 ================= */
+  function endGame() {
+    if (!G.running) return;
+    G.running = false;
+    stopGame();
+
+    var durSec = G.dur / 1000;
+    var score = Math.max(0, Math.round(currentScore()));
+    var acc = currentAccuracy();
+    var tier = tierOf(score);
+
+    var avgRt = G.hits ? Math.round(G.reactionSum / G.hits) : 0;
+    var kps = G.hits / durSec;
+    var metrics = [];
+    if (G.mode.type === 'tracking') {
+      metrics = [
+        ['命中率', Math.round(acc * 100) + '%'],
+        ['有效命中', (G.hitTimeMs / 1000).toFixed(1) + 's'],
+        ['训练时长', durSec + 's'],
+        ['每秒得分', fmt(score / durSec)]
+      ];
+    } else {
+      if (G.mode.type === 'motion') {
+        metrics = [
+          ['命中', String(G.hits)],
+          ['准确率', Math.round(acc * 100) + '%'],
+          ['平均反应', avgRt + 'ms'],
+          ['漏球', String(G.leaks)]
+        ];
+      } else {
+        metrics = [
+          ['命中', String(G.hits)],
+          ['准确率', Math.round(acc * 100) + '%'],
+          ['平均反应', avgRt + 'ms'],
+          ['每秒击杀', kps.toFixed(1)]
+        ];
+      }
+    }
+
+    // 写入本地记录
+    var arr = modeRecords(G.modeKey).slice();
+    var prevBest = null;
+    for (var b = 0; b < arr.length; b++) {
+      if (prevBest === null || arr[b].score > prevBest) prevBest = arr[b].score;
+    }
+    var isNew = score > 0 && (prevBest === null || score > prevBest);
+
+    var ts = Date.now();
+    var rec = {
+      score: score,
+      dur: durSec,
+      acc: Math.round(acc * 1000) / 10,
+      ts: ts
+    };
+    if (G.mode.type === 'tracking') {
+      rec.hitRatio = Math.round(acc * 1000) / 10;
+      rec.hitSec = Math.round(G.hitTimeMs / 100) / 10;
+    } else {
+      rec.avgRt = avgRt;
+      rec.kps = Math.round(kps * 100) / 100;
+      rec.leaks = G.leaks;
+    }
+    arr.push(rec);
+    if (arr.length > MAX_RECORDS) arr.splice(0, arr.length - MAX_RECORDS);
+    store.records[G.modeKey] = arr;
+
+    var dk = dateKey(ts);
+    if (!store.daily[dk] || typeof store.daily[dk] !== 'object') {
+      store.daily[dk] = { games: 0, sec: 0 };
+    }
+    store.daily[dk].games = (store.daily[dk].games || 0) + 1;
+    store.daily[dk].sec = (store.daily[dk].sec || 0) + durSec;
+    saveData();
+
+    // 队列进度
+    if (G.inQueue && queueActive) {
+      queueResult.className = 'queue-result';
+      if (queueIndex < queue.length - 1) {
+        queueResultText.textContent = '训练队列 ' + (queueIndex + 1) + ' / ' + queue.length + ' · 下一项：' + MODES[queue[queueIndex + 1]].name;
+        nextBtn.style.display = '';
+      } else {
+        queueResultText.textContent = '训练队列 ' + queue.length + ' / ' + queue.length + ' · 队列全部完成';
+        nextBtn.style.display = 'none';
+      }
+    } else {
+      queueResult.className = 'queue-result hide';
+    }
+
+    resMode.textContent = G.mode.name + ' · ' + durSec + ' 秒';
+    resScore.textContent = fmt(score);
+    resNewBest.textContent = (isNew && score > 0) ? '新纪录！' : '';
+    resBadge.textContent = tier.badge;
+    resBadge.style.color = tier.color;
+    resBadge.style.background = tier.bg;
+    resDesc.textContent = tier.desc;
+
+    for (var i = 0; i < 4; i++) {
+      resLabels[i].textContent = metrics[i][0];
+      resVals[i].textContent = metrics[i][1];
+    }
+
+    showView('result');
+    renderMenu();
+  }
+
+  function abortToMenu() {
+    G.running = false;
+    queueActive = false;
+    stopGame();
+    showView('menu');
+    renderMenu();
+  }
+
+  /* ================= 输入 ================= */
+  function rippleAt(clientX, clientY) {
+    var r = arena.getBoundingClientRect();
+    var d = document.createElement('span');
+    d.className = 'ripple';
+    d.style.left = (clientX - r.left) + 'px';
+    d.style.top = (clientY - r.top) + 'px';
+    targetsLayer.appendChild(d);
+    setTimeout(function () {
+      if (d.parentNode) d.parentNode.removeChild(d);
+    }, 300);
+  }
+
+  function hitTest(cx, cy) {
+    var best = null;
+    var bestD = Infinity;
+    for (var i = 0; i < G.targets.length; i++) {
+      var o = G.targets[i];
+      var r = o.el.getBoundingClientRect();
+      if (r.width <= 0) continue;
+      var rad = r.width / 2 + 2;
+      var mx = r.left + r.width / 2;
+      var my = r.top + r.height / 2;
+      var dx = cx - mx;
+      var dy = cy - my;
+      var d2 = dx * dx + dy * dy;
+      if (d2 <= rad * rad && d2 < bestD) {
+        bestD = d2;
+        best = o;
+      }
+    }
+    return best;
+  }
+
+  function onDown(clientX, clientY, t) {
+    if (!G.running || G.paused || !G.mode) return;
+    var ar = arena.getBoundingClientRect();
+    var inside = clientX >= ar.left && clientX <= ar.right && clientY >= ar.top && clientY <= ar.bottom;
+
+    if (G.mode.type === 'tracking') {
+      if (!inside) return;
+      G.hasPointer = true;
+      G.pointerX = clientX;
+      G.pointerY = clientY;
+      return;
+    }
+
+    if (!inside) return;
+
+    var hit = hitTest(clientX, clientY);
+    if (hit) {
+      afterHit(hit, t);
+    } else {
+      G.misses++;
+      rippleAt(clientX, clientY);
+      updateHud();
+    }
+  }
+
+  if (window.PointerEvent) {
+    arena.addEventListener('pointerdown', function (e) {
+      if (G.paused) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.preventDefault) e.preventDefault();
+      updateCrosshair(e.clientX, e.clientY);
+      onDown(e.clientX, e.clientY, eventTime(e));
+    }, false);
+
+    document.addEventListener('pointermove', function (e) {
+      G.pointerX = e.clientX;
+      G.pointerY = e.clientY;
+      updateCrosshair(e.clientX, e.clientY);
+      if (!G.running || !G.mode || G.mode.type !== 'tracking') return;
+      G.hasPointer = true;
+    }, false);
+
+    document.addEventListener('pointerup', function (e) {
+      if (e.pointerType === 'touch') G.hasPointer = false;
+    }, false);
+    document.addEventListener('pointercancel', function (e) {
+      if (e.pointerType === 'touch') G.hasPointer = false;
+    }, false);
+  } else {
+    arena.addEventListener('touchstart', function (e) {
+      if (G.paused) return;
+      if (e.preventDefault) e.preventDefault();
+      var tc = e.changedTouches && e.changedTouches[0];
+      if (!tc) return;
+      updateCrosshair(tc.clientX, tc.clientY);
+      if (G.running && G.mode && G.mode.type === 'tracking') {
+        var ar0 = arena.getBoundingClientRect();
+        if (tc.clientX >= ar0.left && tc.clientX <= ar0.right && tc.clientY >= ar0.top && tc.clientY <= ar0.bottom) {
+          G.hasPointer = true;
+          G.pointerX = tc.clientX;
+          G.pointerY = tc.clientY;
+        }
+      } else {
+        onDown(tc.clientX, tc.clientY, e.timeStamp || now());
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchmove', function (e) {
+      var tc = e.changedTouches && e.changedTouches[0];
+      if (!tc) return;
+      G.pointerX = tc.clientX;
+      G.pointerY = tc.clientY;
+      updateCrosshair(tc.clientX, tc.clientY);
+      if (!G.running || !G.mode || G.mode.type !== 'tracking') return;
+      G.hasPointer = true;
+    }, false);
+
+    document.addEventListener('touchend', function () {
+      G.hasPointer = false;
+    }, false);
+    document.addEventListener('touchcancel', function () {
+      G.hasPointer = false;
+    }, false);
+
+    arena.addEventListener('mousedown', function (e) {
+      if (G.paused) return;
+      if (e.button !== 0) return;
+      updateCrosshair(e.clientX, e.clientY);
+      onDown(e.clientX, e.clientY, eventTime(e));
+    }, false);
+    document.addEventListener('mousemove', function (e) {
+      G.pointerX = e.clientX;
+      G.pointerY = e.clientY;
+      updateCrosshair(e.clientX, e.clientY);
+      if (!G.running || !G.mode || G.mode.type !== 'tracking') return;
+      G.hasPointer = true;
+    }, false);
+  }
+
+  arena.addEventListener('contextmenu', function (e) {
+    if (e.preventDefault) e.preventDefault();
+  });
+
+  exitBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    abortToMenu();
+  });
+  againBtn.addEventListener('click', function () {
+    startGame(selectedMode);
+  });
+  backMenuBtn.addEventListener('click', function () {
+    abortToMenu();
+  });
+
+  /* ================= 暂停按键与按钮 ================= */
+  resumeBtn.addEventListener('click', function () {
+    requestResume();
+  });
+  quitBtn.addEventListener('click', function () {
+    abortToMenu();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var k = e.key || '';
+    if (k === 'Escape' || k === 'Esc' || e.keyCode === 27) {
+      if (!G.running) return;
+      if (e.preventDefault) e.preventDefault();
+      if (G.paused) requestResume();
+      else pauseGame();
+    }
+  });
+
+  /* ================= 训练队列 ================= */
+  queueAddBtn.addEventListener('click', function () {
+    var key = queueSelect.value;
+    if (!MODES[key]) return;
+    queue.push(key);
+    renderQueueUI();
+  });
+
+  queueStartBtn.addEventListener('click', function () {
+    if (!queue.length) return;
+    queueActive = true;
+    queueIndex = 0;
+    startGame(queue[0]);
+  });
+
+  nextBtn.addEventListener('click', function () {
+    if (!queueActive || queueIndex >= queue.length - 1) return;
+    queueIndex++;
+    startGame(queue[queueIndex]);
+  });
+
+  /* ================= 导出 / 导入 ================= */
+  function exportData() {
+    var payload = {
+      app: 'aim-suite',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      records: store.records,
+      daily: store.daily
+    };
+    var text = JSON.stringify(payload, null, 2);
+    var d = new Date();
+    var stamp = dateKey(d.getTime()).replace(/-/g, '') + '-' + (d.getHours() < 10 ? '0' : '') + d.getHours() + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    var filename = 'aim-suite-records-' + stamp + '.json';
+    try {
+      var blob = new Blob([text], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        if (URL.revokeObjectURL) URL.revokeObjectURL(url);
+      }, 1000);
+      showToast('已导出 ' + filename);
+    } catch (err) {
+      showToast('导出失败：浏览器不支持文件下载');
+    }
+  }
+
+  function importText(text) {
+    var obj = JSON.parse(text);
+    if (!obj || typeof obj !== 'object' || !obj.records || typeof obj.records !== 'object') {
+      throw new Error('bad file');
+    }
+    var newRecords = {};
+    var total = 0;
+    for (var i = 0; i < MODE_ORDER.length; i++) {
+      var key = MODE_ORDER[i];
+      var arr = obj.records[key];
+      if (!arr || typeof arr.length !== 'number') continue;
+      var clean = [];
+      for (var j = 0; j < arr.length; j++) {
+        var r = arr[j];
+        if (r && typeof r.score === 'number' && isFinite(r.score)) {
+          clean.push({
+            score: Math.max(0, Math.round(r.score)),
+            dur: (typeof r.dur === 'number' && r.dur > 0) ? r.dur : 30,
+            acc: (typeof r.acc === 'number') ? r.acc : null,
+            avgRt: (typeof r.avgRt === 'number') ? r.avgRt : null,
+            kps: (typeof r.kps === 'number') ? r.kps : null,
+            leaks: (typeof r.leaks === 'number') ? r.leaks : null,
+            hitRatio: (typeof r.hitRatio === 'number') ? r.hitRatio : null,
+            hitSec: (typeof r.hitSec === 'number') ? r.hitSec : null,
+            ts: (typeof r.ts === 'number') ? r.ts : Date.now(),
+            legacy: !!r.legacy
+          });
+        }
+      }
+      if (clean.length > MAX_RECORDS) clean = clean.slice(clean.length - MAX_RECORDS);
+      if (clean.length) {
+        newRecords[key] = clean;
+        total += clean.length;
+      }
+    }
+    if (!total) throw new Error('empty');
+
+    var newDaily = {};
+    if (obj.daily && typeof obj.daily === 'object') {
+      for (var dk in obj.daily) {
+        if (!obj.daily.hasOwnProperty(dk)) continue;
+        var info = obj.daily[dk];
+        if (info && typeof info === 'object') {
+          var sec = (typeof info.sec === 'number' && info.sec > 0) ? info.sec : 0;
+          var games = (typeof info.games === 'number' && info.games > 0) ? info.games : 0;
+          if (sec > 0 || games > 0) newDaily[dk] = { games: games, sec: sec };
+        }
+      }
+    } else {
+      // 没有 daily 字段时从记录时间戳重建
+      for (var mk in newRecords) {
+        if (!newRecords.hasOwnProperty(mk)) continue;
+        var recs = newRecords[mk];
+        for (var x = 0; x < recs.length; x++) {
+          var k2 = dateKey(recs[x].ts || Date.now());
+          if (!newDaily[k2]) newDaily[k2] = { games: 0, sec: 0 };
+          newDaily[k2].games++;
+          newDaily[k2].sec += recs[x].dur || 30;
+        }
+      }
+    }
+
+    store.records = newRecords;
+    store.daily = newDaily;
+    saveData();
+    renderMenu();
+    showToast('已导入 ' + total + ' 条记录');
+  }
+
+  exportBtn.addEventListener('click', function () {
+    exportData();
+  });
+
+  importBtn.addEventListener('click', function () {
+    importFile.click();
+  });
+
+  importFile.addEventListener('change', function () {
+    var f = importFile.files && importFile.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        importText(String(reader.result));
+      } catch (err) {
+        showToast('导入失败：文件格式不正确');
+      }
+      importFile.value = '';
+    };
+    reader.onerror = function () {
+      showToast('导入失败：无法读取文件');
+      importFile.value = '';
+    };
+    reader.readAsText(f);
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && G.running && !G.paused) {
+      endGame();
+    }
+  });
+
+  /* ================= 启动 ================= */
+  cursorStyle = loadCursor();
+  loadData();
+  applyCursor();
+  showView('menu');
+  renderMenu();
+})();
+</script>
+</body>
+</html>

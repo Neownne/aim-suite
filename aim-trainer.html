@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f4f5">
+<title>Aim 训练 · 点小球</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f4f4f5;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+      "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei",
+      "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 680px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px 24px 18px;
+  }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: .5px;
+  }
+  .pill {
+    font-size: 12px;
+    color: #6b7280;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-gap: 8px;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stat {
+    background: #f9fafb;
+    border: 1px solid #eef0f3;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .stat .label {
+    font-size: 11px;
+    color: #8a93a3;
+  }
+  .stat .value { margin-top: 3px; white-space: nowrap; }
+  .stat .v {
+    font-size: 19px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .stat .u {
+    font-size: 12px;
+    color: #8a93a3;
+    margin-left: 3px;
+  }
+
+  /* ---------- 训练场 ---------- */
+  .arena {
+    position: relative;
+    height: 420px;
+    margin-top: 12px;
+    border-radius: 10px;
+    background: #eef0f3;
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .target {
+    position: absolute;
+    display: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #ff3b30;
+    pointer-events: none;
+  }
+  .target::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 8px; height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .85);
+  }
+
+  .ripple {
+    position: absolute;
+    width: 26px; height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    border: 2px solid #ef4444;
+    pointer-events: none;
+    animation: rippleFade .3s ease-out forwards;
+  }
+  @keyframes rippleFade {
+    from { transform: scale(.5); opacity: .9; }
+    to   { transform: scale(1.4); opacity: 0; }
+  }
+
+  .overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    background: #f9fafb;
+  }
+  .hide { display: none !important; }
+
+  .overlay h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .5px;
+  }
+  .overlay p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.6;
+  }
+  .btn {
+    margin-top: 16px;
+    padding: 9px 26px;
+    border: 0;
+    border-radius: 999px;
+    background: #4f46e5;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { opacity: .85; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-gap: 8px;
+    gap: 8px;
+    width: 100%;
+    max-width: 340px;
+    margin-top: 14px;
+  }
+  .result-cell {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 6px;
+  }
+  .result-cell .label {
+    font-size: 11px;
+    color: #8a93a3;
+  }
+  .result-cell .v {
+    margin-top: 3px;
+    font-size: 18px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-rating {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #4b5563;
+    line-height: 1.5;
+  }
+  .result-rating .badge {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .foot {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: #9ca3af;
+  }
+  .foot span { margin-right: 10px; }
+
+  @media (max-width: 560px) {
+    .app { padding: 16px 14px 14px; }
+    .arena { height: 340px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .target { width: 40px; height: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<main class="app">
+
+  <header class="head">
+    <h1>Aim 训练 · 点小球</h1>
+    <div class="pill">30 秒 · 越快越准越好</div>
+  </header>
+
+  <section class="stats" aria-label="实时数据">
+    <div class="stat">
+      <div class="label">剩余</div>
+      <div class="value"><span class="v" id="statTime">30</span><span class="u">s</span></div>
+    </div>
+    <div class="stat">
+      <div class="label">命中</div>
+      <div class="value"><span class="v" id="statHits">0</span><span class="u">次</span></div>
+    </div>
+    <div class="stat">
+      <div class="label">准确率</div>
+      <div class="value"><span class="v" id="statAcc">--</span><span class="u">%</span></div>
+    </div>
+    <div class="stat">
+      <div class="label">平均反应</div>
+      <div class="value"><span class="v" id="statRt">--</span><span class="u">ms</span></div>
+    </div>
+  </section>
+
+  <section class="arena" id="arena" aria-label="训练区域">
+    <div class="target" id="target"></div>
+
+    <div class="overlay" id="startLayer">
+      <h2>点小球训练</h2>
+      <p>红球出现就点，30 秒内看你能打中多少个<br>点空白算失误，别乱点</p>
+      <button type="button" class="btn" id="startBtn">开始训练</button>
+    </div>
+
+    <div class="overlay hide" id="summaryLayer">
+      <h2 id="sumTitle">训练结束</h2>
+      <div class="result-grid">
+        <div class="result-cell">
+          <div class="label">命中</div>
+          <div class="v" id="sumHits">0</div>
+        </div>
+        <div class="result-cell">
+          <div class="label">准确率</div>
+          <div class="v" id="sumAcc">0%</div>
+        </div>
+        <div class="result-cell">
+          <div class="label">平均反应</div>
+          <div class="v" id="sumRt">0ms</div>
+        </div>
+      </div>
+      <div class="result-rating">
+        <span class="badge" id="sumBadge">D 级 · 你是源哥吗？</span>
+        <span id="sumDesc">球出来了就点，别发呆</span>
+      </div>
+      <button type="button" class="btn" id="againBtn">再来一局</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>鼠标点击 / 触摸屏幕</span>
+    <span>点空白会扣准确率</span>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var arena = document.getElementById('arena');
+  var targetEl = document.getElementById('target');
+  var startLayer = document.getElementById('startLayer');
+  var summaryLayer = document.getElementById('summaryLayer');
+  var startBtn = document.getElementById('startBtn');
+  var againBtn = document.getElementById('againBtn');
+
+  var statTime = document.getElementById('statTime');
+  var statHits = document.getElementById('statHits');
+  var statAcc = document.getElementById('statAcc');
+  var statRt = document.getElementById('statRt');
+
+  var sumHits = document.getElementById('sumHits');
+  var sumAcc = document.getElementById('sumAcc');
+  var sumRt = document.getElementById('sumRt');
+  var sumBadge = document.getElementById('sumBadge');
+  var sumDesc = document.getElementById('sumDesc');
+
+  var DURATION = 30000; // 30 秒
+  var PAD = 8;
+
+  var TIERS = [
+    { min: 55, badge: 'S 级 · 职业哥', desc: '听说绿龙要签你当步枪手', color: '#0f766e', bg: 'rgba(15,118,110,.10)' },
+    { min: 44, badge: 'A 级 · 手速怪', desc: '你打不上神话是因为加班吗', color: '#0d9488', bg: 'rgba(13,148,136,.10)' },
+    { min: 32, badge: 'B 级 · 普通人', desc: '昨天休息的还不错啊', color: '#2563eb', bg: 'rgba(37,99,235,.10)' },
+    { min: 20, badge: 'C 级 · 老年人', desc: '上个世纪的老头', color: '#d97706', bg: 'rgba(217,119,6,.10)' },
+    { min: -1, badge: 'D 级 · 你是源哥吗？', desc: '球出来了就点，别发呆', color: '#dc2626', bg: 'rgba(220,38,38,.10)' }
+  ];
+
+  function tierOf(hits) {
+    for (var i = 0; i < TIERS.length; i++) {
+      if (hits >= TIERS[i].min) return TIERS[i];
+    }
+    return TIERS[TIERS.length - 1];
+  }
+
+  function now() {
+    return (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+  }
+
+  // 优先取事件自带时间戳，排除事件排队延迟
+  function eventTime(e) {
+    var p = now();
+    var t = (e && typeof e.timeStamp === 'number') ? e.timeStamp : 0;
+    if (t > 0 && t <= p + 5 && p - t < 500) return t;
+    return p;
+  }
+
+  var state = 'idle'; // idle | playing | over
+  var endAt = 0;
+  var tickId = null;
+  var hits = 0;
+  var misses = 0;
+  var reactions = [];
+  var reactionSum = 0;
+  var spawnAt = 0;
+  var spawnToken = 0;
+  var lastX = -999;
+  var lastY = -999;
+
+  function updateLiveStats() {
+    statHits.textContent = String(hits);
+    var total = hits + misses;
+    statAcc.textContent = total ? String(Math.round(hits / total * 100)) : '--';
+    statRt.textContent = hits ? String(Math.round(reactionSum / hits)) : '--';
+  }
+
+  function updateTimeDisplay() {
+    if (state === 'idle') {
+      statTime.textContent = String(Math.ceil(DURATION / 1000));
+      return;
+    }
+    var left = endAt - now();
+    if (left < 0) left = 0;
+    statTime.textContent = String(Math.ceil(left / 1000));
+  }
+
+  function spawnTarget() {
+    var w = arena.clientWidth;
+    var h = arena.clientHeight;
+    var size = targetEl.offsetWidth || 46;
+    var maxX = w - size - PAD;
+    var maxY = h - size - PAD;
+    if (maxX < PAD) maxX = PAD;
+    if (maxY < PAD) maxY = PAD;
+
+    var x = PAD;
+    var y = PAD;
+    // 尽量远离上一个位置，避免连续刷在同一点
+    for (var i = 0; i < 8; i++) {
+      x = PAD + Math.random() * (maxX - PAD);
+      y = PAD + Math.random() * (maxY - PAD);
+      var dx = x - lastX;
+      var dy = y - lastY;
+      if (dx * dx + dy * dy > 90 * 90) break;
+    }
+    lastX = x;
+    lastY = y;
+
+    targetEl.style.left = Math.round(x) + 'px';
+    targetEl.style.top = Math.round(y) + 'px';
+    targetEl.style.display = 'block';
+
+    spawnAt = now();
+    spawnToken++;
+    var myToken = spawnToken;
+    // 对齐到目标真正上屏的那一帧再开始算反应
+    if (window.requestAnimationFrame) {
+      requestAnimationFrame(function (ts) {
+        if (state === 'playing' && spawnToken === myToken) {
+          var t = (typeof ts === 'number' && ts > 0) ? ts : now();
+          if (t > spawnAt) spawnAt = t;
+        }
+      });
+    }
+  }
+
+  function hitTarget(t) {
+    var rt = t - spawnAt;
+    if (rt < 1) rt = 1;
+    if (rt > 5000) rt = 5000;
+    hits++;
+    reactionSum += rt;
+    reactions.push(rt);
+    updateLiveStats();
+    spawnTarget();
+  }
+
+  function showRipple(clientX, clientY) {
+    var r = arena.getBoundingClientRect();
+    var d = document.createElement('span');
+    d.className = 'ripple';
+    d.style.left = (clientX - r.left) + 'px';
+    d.style.top = (clientY - r.top) + 'px';
+    arena.appendChild(d);
+    setTimeout(function () {
+      if (d.parentNode) d.parentNode.removeChild(d);
+    }, 320);
+  }
+
+  function missClick(clientX, clientY) {
+    misses++;
+    updateLiveStats();
+    showRipple(clientX, clientY);
+  }
+
+  function startGame() {
+    if (tickId !== null) {
+      clearInterval(tickId);
+      tickId = null;
+    }
+    state = 'playing';
+    hits = 0;
+    misses = 0;
+    reactions = [];
+    reactionSum = 0;
+    lastX = -999;
+    lastY = -999;
+    endAt = now() + DURATION;
+
+    startLayer.className = 'overlay hide';
+    summaryLayer.className = 'overlay hide';
+    targetEl.style.display = 'none';
+
+    updateLiveStats();
+    updateTimeDisplay();
+    spawnTarget();
+
+    tickId = setInterval(function () {
+      if (state !== 'playing') return;
+      updateTimeDisplay();
+      if (now() >= endAt) endGame();
+    }, 100);
+  }
+
+  function endGame() {
+    if (state !== 'playing') return;
+    state = 'over';
+    if (tickId !== null) {
+      clearInterval(tickId);
+      tickId = null;
+    }
+    targetEl.style.display = 'none';
+    statTime.textContent = '0';
+
+    var total = hits + misses;
+    var acc = total ? Math.round(hits / total * 100) : 0;
+    var avg = hits ? Math.round(reactionSum / hits) : 0;
+    var t = tierOf(hits);
+
+    sumHits.textContent = String(hits);
+    sumAcc.textContent = acc + '%';
+    sumRt.textContent = avg + 'ms';
+    sumBadge.textContent = t.badge;
+    sumBadge.style.color = t.color;
+    sumBadge.style.background = t.bg;
+    sumDesc.textContent = t.desc;
+
+    summaryLayer.className = 'overlay';
+  }
+
+  function onPress(e) {
+    if (state !== 'playing') return;
+
+    var cx = (typeof e.clientX === 'number') ? e.clientX : 0;
+    var cy = (typeof e.clientY === 'number') ? e.clientY : 0;
+    var t = eventTime(e);
+
+    // 按坐标判断是否点中圆形小球（比依赖事件目标更稳，也兼容触摸）
+    if (targetEl.style.display !== 'none') {
+      var r = targetEl.getBoundingClientRect();
+      var rad = r.width / 2 + 2;
+      var dx = cx - (r.left + r.width / 2);
+      var dy = cy - (r.top + r.height / 2);
+      if (dx * dx + dy * dy <= rad * rad) {
+        hitTarget(t);
+        return;
+      }
+    }
+
+    // 点在训练场范围内但没点中球，记为失误
+    var ar = arena.getBoundingClientRect();
+    if (cx >= ar.left && cx <= ar.right && cy >= ar.top && cy <= ar.bottom) {
+      missClick(cx, cy);
+    }
+  }
+
+  if (window.PointerEvent) {
+    arena.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.preventDefault) e.preventDefault();
+      onPress(e);
+    }, false);
+  } else {
+    arena.addEventListener('touchstart', function (e) {
+      if (e.preventDefault) e.preventDefault();
+      var t = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : null;
+      onPress({
+        target: e.target,
+        timeStamp: e.timeStamp,
+        clientX: t ? t.clientX : 0,
+        clientY: t ? t.clientY : 0
+      });
+    }, { passive: false });
+    arena.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      onPress(e);
+    }, false);
+  }
+
+  startBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    startGame();
+  });
+  againBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    startGame();
+  });
+
+  arena.addEventListener('contextmenu', function (e) {
+    if (e.preventDefault) e.preventDefault();
+  });
+
+  // 切到后台时结束当前局，避免回来时间已走完
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && state === 'playing') {
+      endGame();
+    }
+  });
+
+  updateLiveStats();
+  updateTimeDisplay();
+})();
+</script>
+</body>
+</html>
